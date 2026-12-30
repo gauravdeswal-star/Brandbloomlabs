@@ -112,6 +112,29 @@ progressBar.className = 'scroll-progress';
 progressBar.setAttribute('aria-hidden', 'true');
 document.body.appendChild(progressBar);
 
+/* ---------- scroll-scrubbed frame ---------- */
+
+const frameSection = document.getElementById('frames');
+const frameCount = document.getElementById('frame-count');
+const frameTc = document.getElementById('frame-tc');
+const FRAME_TOTAL = 120;
+let frameShown = -1;
+
+const pad = (value, size) => String(value).padStart(size, '0');
+
+const paintFrame = () => {
+  if (!frameSection || !frameCount || !frameTc) return;
+  const travel = frameSection.offsetHeight - innerHeight;
+  // Without a scroll range (small screens, reduced motion) show one still frame.
+  const p = reduced || travel <= 0 ? 0.62 : clamp(-frameSection.getBoundingClientRect().top / travel);
+  const index = Math.round(p * FRAME_TOTAL);
+  if (index === frameShown) return;
+  frameShown = index;
+  frameSection.style.setProperty('--fp', (index / FRAME_TOTAL).toFixed(4));
+  frameCount.textContent = `FRAME ${pad(index, 3)} / ${FRAME_TOTAL}`;
+  frameTc.textContent = `00:00:${pad(Math.floor(index / 24), 2)}:${pad(index % 24, 2)}`;
+};
+
 const paint = () => {
   ticking = false;
 
@@ -120,6 +143,8 @@ const paint = () => {
 
   const maxScroll = document.documentElement.scrollHeight - innerHeight;
   progressBar.style.setProperty('--sp', maxScroll > 0 ? (scrollY / maxScroll).toFixed(4) : '0');
+
+  paintFrame();
 
   if (reduced) return;
 

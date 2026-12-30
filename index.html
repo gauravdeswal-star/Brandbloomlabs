@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=28">
+<link rel="stylesheet" href="assets/styles.css?v=29">
 <script>
   (function(){try{var t=localStorage.getItem('bbl-theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
@@ -115,7 +115,7 @@
     </div>
 
 
-    <div class="wrap hero__corner"><span class="mono">Scroll to inspect — eight sections</span><span class="brand-scramble mono" data-text="BRANDBLOOMLABS" aria-label="Brand Bloom Labs"></span></div>
+    <div class="wrap hero__corner"><span class="mono">Scroll to inspect — nine sections</span><span class="brand-scramble mono" data-text="BRANDBLOOMLABS" aria-label="Brand Bloom Labs"></span></div>
   </section>
 
   <!-- 02 — SERVICES -->
@@ -316,11 +316,60 @@
     </div>
   </section>
 
-  <!-- 03 — PROOF / REVIEWS -->
+  <!-- 03 — FRAME (scroll-scrubbed animation) -->
+  <section class="sec--frames" id="frames" aria-label="Animated frame">
+    <div class="frames__pin">
+      <div class="wrap frames__wrap">
+        <div class="frames__copy" data-reveal>
+          <p class="mono label">03 — Motion</p>
+          <h2 class="display frames__title">A frame,<br>for every scroll.</h2>
+          <p class="sec__lede">
+            No video file loads. This frame is drawn live and opens step by step as you scroll:
+            one frame for every notch of the page.
+          </p>
+        </div>
+
+        <figure class="frame" data-reveal style="--d:80ms">
+          <div class="frame__bar mono">
+            <span>Fig. 03 — Live frame</span>
+            <span class="frame__read">
+              <span id="frame-count">FRAME 000 / 120</span>
+              <span id="frame-tc">00:00:00:00</span>
+            </span>
+          </div>
+          <div class="frame__view">
+            <svg viewBox="0 0 1600 900" aria-hidden="true">
+              <g class="frame__grid">
+                <line x1="800" y1="40" x2="800" y2="860"/>
+                <line x1="60" y1="450" x2="1540" y2="450"/>
+                <circle class="frame__ring frame__ring--a" cx="800" cy="450" r="330"/>
+                <circle class="frame__ring frame__ring--b" cx="800" cy="450" r="392"/>
+              </g>
+              <g class="frame__petals">
+                <path class="frame__petal frame__petal--fill" style="--i:0" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+                <path class="frame__petal" style="--i:1" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+                <path class="frame__petal frame__petal--fill" style="--i:2" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+                <path class="frame__petal" style="--i:3" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+                <path class="frame__petal frame__petal--fill" style="--i:4" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+                <path class="frame__petal" style="--i:5" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+                <path class="frame__petal frame__petal--fill" style="--i:6" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+                <path class="frame__petal" style="--i:7" d="M 0 0 C -78 -92 -132 -232 0 -336 C 132 -232 78 -92 0 0 Z"/>
+              </g>
+              <circle class="frame__core" cx="800" cy="450" r="14"/>
+            </svg>
+            <span class="frame__strip" aria-hidden="true"><span class="frame__strip-fill"></span></span>
+          </div>
+          <figcaption class="mono frame__caption">A bloom, drawn live. Frames are counted at 24 per second.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 — PROOF / REVIEWS -->
   <section class="sec sec--ink" id="reviews">
     <div class="wrap proof">
       <div class="proof__left">
-        <p class="mono label" data-reveal>03 — Client reviews</p>
+        <p class="mono label" data-reveal>04 — Client reviews</p>
         <h2 class="display proof__title" data-reveal style="--d:60ms">What clients<br>actually say.</h2>
 
         <div class="proof__figure" data-reveal style="--d:120ms">
@@ -380,7 +429,7 @@
     </div>
   </section>
 
-  <!-- 04 — FOUNDER -->
+  <!-- 05 — FOUNDER -->
   <section class="sec sec--stage" id="founder">
     <div class="wrap founder">
       <figure class="founder__plate" data-reveal>
@@ -396,7 +445,7 @@
       </figure>
 
       <div class="founder__body" data-reveal style="--d:100ms">
-        <p class="mono label">04 — About the founder</p>
+        <p class="mono label">05 — About the founder</p>
         <h2 class="display founder__name">Gaurav<br>Kumar</h2>
         <p class="mono founder__role">Founder, Brand Bloom Labs</p>
 
@@ -429,11 +478,11 @@
     </div>
   </section>
 
-  <!-- 05 — PROCESS (pinned counter-travel stage) -->
+  <!-- 06 — PROCESS (pinned counter-travel stage) -->
   <section class="sec--process" id="process">
     <div class="stage" id="stage">
       <div class="wrap stage__head">
-        <p class="mono label">05 — How we work</p>
+        <p class="mono label">06 — How we work</p>
         <h2 class="display stage__title">Four steps.<br>No guesswork.</h2>
 
         <div class="prog" id="progress">
@@ -519,11 +568,11 @@
     </div>
   </section>
 
-  <!-- 06 — SPEC TABLE -->
+  <!-- 07 — SPEC TABLE -->
   <section class="sec sec--stage sec--spec">
     <div class="wrap">
       <div class="sec__head sec__head--tight">
-        <p class="mono label" data-reveal>06 — Engagement spec</p>
+        <p class="mono label" data-reveal>07 — Engagement spec</p>
         <h2 class="display sec__title" data-reveal style="--d:60ms">The details,<br>on the record.</h2>
       </div>
 
@@ -550,11 +599,11 @@
     </div>
   </section>
 
-  <!-- 07 — CONTACT -->
+  <!-- 08 — CONTACT -->
   <section class="sec" id="contact">
     <div class="wrap contact">
       <div class="contact__intro">
-        <p class="mono label" data-reveal>07 — Contact</p>
+        <p class="mono label" data-reveal>08 — Contact</p>
         <h2 class="display contact__title" data-reveal style="--d:60ms">Have a project<br>in mind?</h2>
         <p class="sec__lede" data-reveal style="--d:100ms">
           Tell us about your requirements. Whether you need video editing, graphic design, UGC ads,
@@ -633,11 +682,11 @@
     </div>
   </section>
 
-  <!-- 08 — CLOSE -->
+  <!-- 09 — CLOSE -->
   <section class="sec--close">
     <div class="wrap close__top">
       <div data-reveal>
-        <p class="mono label">08 — Close</p>
+        <p class="mono label">09 — Close</p>
         <h2 class="display close__title">Let's build<br>something<br>together<span class="dot">.</span></h2>
       </div>
       <div class="close__side" data-reveal style="--d:100ms">
@@ -669,6 +718,6 @@
   </section>
 </main>
 
-<script src="assets/app.js?v=28" defer></script>
+<script src="assets/app.js?v=29" defer></script>
 </body>
 </html>
