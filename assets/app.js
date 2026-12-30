@@ -118,22 +118,73 @@ const frameSection = document.getElementById('frames');
 const frameCount = document.getElementById('frame-count');
 const frameTc = document.getElementById('frame-tc');
 const FRAME_TOTAL = 120;
+// Same breakpoint as the stylesheet: below it the section has no scroll range,
+// so the frame plays a short loop instead of being scrubbed by scroll.
+const frameLoopNear = matchMedia('(max-width: 900px), (max-height: 640px)');
 let frameShown = -1;
+let frameLoopId = 0;
+let frameLoopStart = 0;
+let frameVisible = false;
 
 const pad = (value, size) => String(value).padStart(size, '0');
 
-const paintFrame = () => {
-  if (!frameSection || !frameCount || !frameTc) return;
-  const travel = frameSection.offsetHeight - innerHeight;
-  // Without a scroll range (small screens, reduced motion) show one still frame.
-  const p = reduced || travel <= 0 ? 0.62 : clamp(-frameSection.getBoundingClientRect().top / travel);
-  const index = Math.round(p * FRAME_TOTAL);
+const showFrame = (index) => {
   if (index === frameShown) return;
   frameShown = index;
   frameSection.style.setProperty('--fp', (index / FRAME_TOTAL).toFixed(4));
   frameCount.textContent = `FRAME ${pad(index, 3)} / ${FRAME_TOTAL}`;
   frameTc.textContent = `00:00:${pad(Math.floor(index / 24), 2)}:${pad(index % 24, 2)}`;
 };
+
+// Mobile loop: 5.2 s to open the bloom, then a short hold before it replays.
+const stepLoop = (now) => {
+  if (!frameLoopStart) frameLoopStart = now;
+  const p = clamp(((now - frameLoopStart) % 6400) / 5200);
+  showFrame(Math.round(p * FRAME_TOTAL));
+  frameLoopId = requestAnimationFrame(stepLoop);
+};
+
+const stopFrameLoop = () => {
+  if (frameLoopId) cancelAnimationFrame(frameLoopId);
+  frameLoopId = 0;
+  frameLoopStart = 0;
+};
+
+const startFrameLoop = () => {
+  if (frameLoopId || reduced || !frameLoopNear.matches || !frameVisible) return;
+  frameLoopStart = 0;
+  frameLoopId = requestAnimationFrame(stepLoop);
+};
+
+const paintFrame = () => {
+  if (!frameSection || !frameCount || !frameTc) return;
+  if (frameLoopNear.matches) {
+    // The loop drives the frame here; reduced motion keeps one still frame.
+    if (reduced) showFrame(Math.round(0.62 * FRAME_TOTAL));
+    return;
+  }
+  stopFrameLoop();
+  const travel = frameSection.offsetHeight - innerHeight;
+  const p = reduced || travel <= 0 ? 0.62 : clamp(-frameSection.getBoundingClientRect().top / travel);
+  showFrame(Math.round(p * FRAME_TOTAL));
+};
+
+if (frameSection && frameCount && frameTc) {
+  const frameObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      frameVisible = entry.isIntersecting;
+      if (frameVisible) startFrameLoop();
+      else stopFrameLoop();
+    });
+  }, { threshold: 0.25 });
+  frameObserver.observe(frameSection);
+
+  frameLoopNear.addEventListener('change', () => {
+    stopFrameLoop();
+    paintFrame();
+    startFrameLoop();
+  });
+}
 
 const paint = () => {
   ticking = false;
