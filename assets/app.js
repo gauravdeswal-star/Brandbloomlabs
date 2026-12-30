@@ -21,6 +21,41 @@ navLinks.addEventListener('click', (event) => {
   }
 });
 
+/* ---------- anchor landing ---------- */
+
+// The page can grow after the browser's first jump (fonts, images, reveals),
+// so a link such as index.html#contact from another page can land too high.
+// Re-run the jump once after load, and correct it while the page settles.
+(function () {
+  if (!location.hash) return;
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = document.getElementById(id);
+  if (!target) return;
+
+  let expected = null;
+  const jump = () => {
+    // Stop if the visitor has scrolled away from where we put them.
+    if (expected !== null && Math.abs(scrollY - expected) > 2) return;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    const top = Math.max(0, Math.round(scrollY + target.getBoundingClientRect().top - margin));
+    if (expected !== null && top === scrollY) return;
+    const root = document.documentElement;
+    const prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = prev;
+    expected = window.scrollY;
+  };
+
+  const start = () => {
+    requestAnimationFrame(jump);
+    setTimeout(jump, 400);
+    setTimeout(jump, 1200);
+  };
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start);
+})();
+
 /* ---------- reveals ---------- */
 
 const reveal = (el) => el.classList.add('is-visible');
