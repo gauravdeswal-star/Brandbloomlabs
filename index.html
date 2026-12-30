@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#FFFBEA">
+<meta name="theme-color" content="#FFFFFF">
 <title>Brand Bloom Labs — Good Ideas Deserve Better Execution</title>
 <meta name="description" content="Brand Bloom Labs is a creative studio led by Gaurav Kumar, offering video editing, graphic design, UGC ads and web development to brands, creators and businesses worldwide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=7">
+<link rel="stylesheet" href="assets/styles.css?v=26">
 <script>
   (function(){try{var t=localStorage.getItem('bbl-theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
@@ -27,10 +27,12 @@
 
     <nav class="nav__links" id="nav-links" aria-label="Main">
       <a href="#services">Services</a>
+      <a href="work.html">Work</a>
       <a href="#founder">About</a>
       <a href="#reviews">Reviews</a>
       <a href="#process">Process</a>
       <a href="#contact">Contact</a>
+      <a href="https://www.instagram.com/brandbloomlabs/" target="_blank" rel="noopener">Instagram</a>
     </nav>
 
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
@@ -64,16 +66,18 @@
 
   <!-- 01 — HERO -->
   <section class="hero">
+    <div class="wrap hero__head">
+      <p class="mono hero__eyebrow" data-reveal="now">Creative Studio <span class="dot">·</span> India</p>
+
+      <h1 class="display hero__title" data-wipe data-reveal="now" style="--d:80ms">
+        <span class="hero__line">Good Ideas</span>
+        <span class="hero__line">Deserve Better</span>
+        <span class="hero__line hero__last">Execution<span class="dot">.</span></span>
+      </h1>
+    </div>
+
     <div class="wrap hero__grid">
       <div class="hero__col">
-        <p class="mono hero__eyebrow" data-reveal="now">Creative Studio <span class="dot">·</span> India</p>
-
-        <h1 class="display hero__title" data-reveal="now" style="--d:80ms">
-          Good Ideas<br>
-          Deserve Better<br>
-          <span class="hero__last">Execution<span class="dot">.</span></span>
-        </h1>
-
         <p class="hero__lede" data-reveal="now" style="--d:160ms">
           We help brands and creators bring their ideas to life through video editing,
           graphic design, UGC advertising and web development.
@@ -110,12 +114,8 @@
       </aside>
     </div>
 
-    <div class="hero__word" aria-hidden="true">
-      <span class="hero__letter">B</span><span class="hero__letter">R</span><span class="hero__letter">A</span><span class="hero__letter">N</span><span class="hero__letter">D</span>
-      <span class="hero__letter">B</span><span class="hero__letter">L</span><span class="hero__letter">O</span><span class="hero__letter">O</span><span class="hero__letter">M</span>
-    </div>
 
-    <div class="wrap hero__corner"><span class="mono">Scroll to inspect — nine sections</span></div>
+    <div class="wrap hero__corner"><span class="mono">Scroll to inspect — eight sections</span><span class="brand-scramble mono" data-text="BRANDBLOOMLABS" aria-label="Brand Bloom Labs"></span></div>
   </section>
 
   <!-- 02 — SERVICES -->
@@ -210,6 +210,11 @@
             <h3 class="display svc__name">Video Editing</h3>
             <span class="mono svc__meta">10 deliverables</span>
           </header>
+          <svg class="svc__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="14" width="52" height="36" rx="4"/>
+            <path d="M27 24l12 8-12 8z"/>
+            <path d="M6 45h52" stroke-dasharray="2 4"/>
+          </svg>
           <p class="svc__desc">Professional video editing for creators, influencers and businesses.</p>
           <ul class="svc__list">
             <li>Instagram Reels</li><li>YouTube Videos</li><li>Short-form Content</li>
@@ -225,6 +230,11 @@
             <h3 class="display svc__name">Graphic Design</h3>
             <span class="mono svc__meta">07 deliverables</span>
           </header>
+          <svg class="svc__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="23" cy="23" r="12"/>
+            <rect x="29" y="29" width="24" height="24" rx="3"/>
+            <path d="M9 55l14-14"/>
+          </svg>
           <p class="svc__desc">Creative visual communication and graphic design services.</p>
           <ul class="svc__list">
             <li>Social Media Creatives</li><li>YouTube Thumbnails</li><li>Posters and Banners</li>
@@ -239,6 +249,11 @@
             <h3 class="display svc__name">UGC Ads</h3>
             <span class="mono svc__meta">05 deliverables</span>
           </header>
+          <svg class="svc__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="17" y="5" width="25" height="45" rx="5"/>
+            <path d="M27 10h5"/>
+            <path d="M44 27h12v13H44l-6 5v-5h-3"/>
+          </svg>
           <p class="svc__desc">
             Creator-style advertising content designed to communicate product value and connect with
             potential customers.
@@ -256,6 +271,12 @@
             <h3 class="display svc__name">Web Development</h3>
             <span class="mono svc__meta">06 deliverables</span>
           </header>
+          <svg class="svc__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="10" width="52" height="44" rx="4"/>
+            <path d="M6 22h52"/>
+            <circle cx="13" cy="16" r="1.3"/><circle cx="18" cy="16" r="1.3"/><circle cx="23" cy="16" r="1.3"/>
+            <path d="M24 34l-6 6 6 6M40 34l6 6-6 6"/>
+          </svg>
           <p class="svc__desc">Modern and responsive websites for businesses, creators and brands.</p>
           <ul class="svc__list">
             <li>Business Websites</li><li>Landing Pages</li><li>Portfolio Websites</li>
@@ -270,6 +291,11 @@
             <h3 class="display svc__name">Public Relations</h3>
             <span class="mono svc__meta svc__meta--soon">Coming soon</span>
           </header>
+          <svg class="svc__art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 27v10h8l19 12V15L18 27z"/>
+            <path d="M44 24c4 2 4 14 0 16"/>
+            <path d="M49 18c7 4 7 24 0 28"/>
+          </svg>
           <p class="svc__desc">
             An upcoming service focused on brand visibility, media presence, communication and
             reputation building.
@@ -409,6 +435,35 @@
       <div class="wrap stage__head">
         <p class="mono label">05 — How we work</p>
         <h2 class="display stage__title">Four steps.<br>No guesswork.</h2>
+
+        <div class="prog" id="progress">
+          <div class="prog__head">
+            <span class="mono">Progress</span>
+            <span class="mono prog__count" id="prog-count">01 / 04</span>
+          </div>
+          <div class="prog__rail">
+            <span class="prog__track" aria-hidden="true"><span class="prog__fill" id="prog-fill"></span></span>
+            <ol class="prog__steps" id="prog-steps" aria-label="Project progress">
+              <li class="prog__step is-active" aria-current="step">
+                <span class="prog__dot" aria-hidden="true"></span>
+                <span class="mono prog__label">Requirements</span>
+              </li>
+              <li class="prog__step">
+                <span class="prog__dot" aria-hidden="true"></span>
+                <span class="mono prog__label">Planning</span>
+              </li>
+              <li class="prog__step">
+                <span class="prog__dot" aria-hidden="true"></span>
+                <span class="mono prog__label">Execution</span>
+              </li>
+              <li class="prog__step">
+                <span class="prog__dot" aria-hidden="true"></span>
+                <span class="mono prog__label">Delivery</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+
         <p class="mono stage__readout" id="stage-readout" aria-live="off">Step 01 / 04 · 000°</p>
       </div>
 
@@ -602,6 +657,8 @@
       <span class="mono">© 2026 Brand Bloom Labs</span>
       <span class="mono">Founder — Gaurav Kumar</span>
       <a class="mono" href="mailto:glowbalbloomwork@gmail.com">glowbalbloomwork@gmail.com</a>
+      <a class="mono" href="privacy.html">Privacy</a>
+      <a class="mono" href="cookies.html">Cookies</a>
       <a class="mono close__top-link" href="#top">Back to top ↑</a>
     </div>
 
@@ -612,6 +669,6 @@
   </section>
 </main>
 
-<script src="assets/app.js?v=6" defer></script>
+<script src="assets/app.js?v=26" defer></script>
 </body>
 </html>

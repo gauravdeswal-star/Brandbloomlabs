@@ -60,6 +60,7 @@ const checkPending = () => {
 
 const hero = document.querySelector('.hero');
 const heroWord = document.querySelector('.hero__word');
+const wipeTitle = document.querySelector('[data-wipe]');
 const processSection = document.getElementById('process');
 const needle = document.getElementById('dial-needle');
 const marquee = document.querySelector('.stage__marquee');
@@ -70,11 +71,20 @@ let activeStep = 0;
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
+// Thin red line under the nav that fills as the page scrolls.
+const progressBar = document.createElement('div');
+progressBar.className = 'scroll-progress';
+progressBar.setAttribute('aria-hidden', 'true');
+document.body.appendChild(progressBar);
+
 const paint = () => {
   ticking = false;
 
   nav.classList.toggle('is-stuck', scrollY > 40);
   checkPending();
+
+  const maxScroll = document.documentElement.scrollHeight - innerHeight;
+  progressBar.style.setProperty('--sp', maxScroll > 0 ? (scrollY / maxScroll).toFixed(4) : '0');
 
   if (reduced) return;
 
@@ -82,6 +92,22 @@ const paint = () => {
     const height = hero.offsetHeight || 1;
     const p = clamp(scrollY / height);
     heroWord.style.setProperty('--par-word', `${(-p * 26).toFixed(2)}px`);
+  }
+
+  // The display headline is wiped left to right by scroll: it starts partly
+  // revealed and completes as the hero leaves the viewport.
+  if (hero && wipeTitle) {
+    const travel = Math.max(1, hero.offsetHeight * 0.5);
+    const p = clamp(scrollY / travel);
+    wipeTitle.style.setProperty('--wipe', (0.68 + 0.32 * p).toFixed(4));
+  }
+
+  const timeline = document.querySelector('.timeline');
+  if (timeline) {
+    const rect = timeline.getBoundingClientRect();
+    const p = clamp((innerHeight - rect.top) / (innerHeight + rect.height));
+    timeline.style.transform = `translateY(${((1 - p) * 14).toFixed(2)}px) scale(${(0.97 + p * 0.03).toFixed(4)})`;
+    timeline.classList.toggle('is-pop', p > 0.35 && p < 0.85);
   }
 
   if (!processSection || !needle || !marquee) return;
@@ -113,6 +139,34 @@ addEventListener('resize', requestPaint);
 document.addEventListener('visibilitychange', requestPaint);
 requestPaint();
 
+/* ---------- auto-advancing progress rail ---------- */
+
+const progSteps = Array.from(document.querySelectorAll('#prog-steps .prog__step'));
+const progFill = document.getElementById('prog-fill');
+const progCount = document.getElementById('prog-count');
+let progIndex = 0;
+
+const paintProgress = () => {
+  progSteps.forEach((step, i) => {
+    step.classList.toggle('is-active', i === progIndex);
+    step.classList.toggle('is-done', i < progIndex);
+    if (i === progIndex) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
+  });
+
+  // The connecting line fills towards the active dot, then rewinds on restart.
+  progFill.style.width = `${(progIndex / (progSteps.length - 1)) * 100}%`;
+  progCount.textContent = `0${progIndex + 1} / 0${progSteps.length}`;
+};
+
+if (progSteps.length && progFill) {
+  paintProgress();
+  setInterval(() => {
+    progIndex = (progIndex + 1) % progSteps.length;
+    paintProgress();
+  }, 1500);
+}
+
 /* ---------- India time ---------- */
 
 const clock = document.getElementById('clock');
@@ -143,6 +197,13 @@ const submitBtn = document.getElementById('submit-btn');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 let sending = false;
 
+// Supabase project settings. Both values are safe to publish: the key is the
+// public "publishable" (or legacy "anon") key, and Row Level Security lets it
+// only INSERT into the enquiries table — never read or change rows.
+const SUPABASE_URL = 'https://nqwxbalnfnavjsczcvel.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_lB6o00TkoVwRa_JXnkO87Q_8f-3lCmL';
+const SUPABASE_READY = !/YOUR-PROJECT/.test(SUPABASE_URL) && !!SUPABASE_KEY && !/^PASTE_/.test(SUPABASE_KEY);
+
 const setFieldError = (name, message) => {
   const input = form.elements[name];
   const slot = form.querySelector(`[data-error-for="${name}"]`);
@@ -167,12 +228,19 @@ const setStatus = (message, type) => {
   statusEl.className = 'form__status' + (type ? ` is-${type}` : '');
 };
 
-form.addEventListener('submit', async (event) => {
+if (form) form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (sending) return; // prevent duplicate submissions
 
   const data = Object.fromEntries(new FormData(form).entries());
   ['name', 'email', 'service', 'details'].forEach((key) => setFieldError(key, ''));
+
+  // Honeypot: bots fill the hidden "company" field. Pretend success, send nothing.
+  if (String(data.company || '').trim()) {
+    form.reset();
+    setStatus('Thank you — your enquiry has been sent. Gaurav will reply by email soon.', 'success');
+    return;
+  }
 
   const errors = validate(data);
   if (Object.keys(errors).length) {
@@ -182,20 +250,44 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
+  if (!SUPABASE_READY) {
+    setStatus(
+      'The form is not connected yet. Please email glowbalbloomwork@gmail.com directly, or message @brandbloomlabs on Instagram.',
+      'error'
+    );
+    return;
+  }
+
   sending = true;
   submitBtn.disabled = true;
   submitBtn.textContent = 'Sending…';
   setStatus('');
 
   try {
-    const response = await fetch('/api/enquiry', {
+    // Insert the enquiry into the "enquiries" table in Supabase (see supabase/schema.sql).
+    const headers = {
+      'Content-Type': 'application/json',
+      apikey: SUPABASE_KEY,
+      Prefer: 'return=minimal'
+    };
+    // Legacy anon keys are JWTs and also go in Authorization. New publishable keys go in apikey only.
+    if (SUPABASE_KEY.indexOf('eyJ') === 0) headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+
+    const response = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/enquiries`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      headers,
+      body: JSON.stringify({
+        name: data.name.trim(),
+        email: data.email.trim(),
+        service: data.service,
+        details: data.details.trim()
+      })
     });
 
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || 'We could not send your enquiry.');
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.message || 'We could not send your enquiry.');
+    }
 
     form.reset();
     setStatus('Thank you — your enquiry has been sent. Gaurav will reply by email soon.', 'success');
@@ -277,5 +369,151 @@ if (finePointer && !reduced) {
   btn.addEventListener('click', function () {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     apply(next, true);
+  });
+})();
+
+/* ---------- brand scramble (looping crumble, 1.5s, left-to-right reveal) ---------- */
+
+(function () {
+  const els = document.querySelectorAll('.brand-scramble');
+  if (!els.length) return;
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const duration = 1500;
+  const hold = 2600;
+
+  const run = (el) => {
+    const target = (el.dataset.text || 'BRANDBLOOMLABS').toUpperCase();
+    const n = target.length;
+    const lockAt = (i) => ((i + 1) / n) * (duration * 0.78);
+
+    if (reduced) { el.textContent = target; return; }
+
+    const start = performance.now();
+    const render = (now) => {
+      const elapsed = now - start;
+      let out = '';
+      for (let i = 0; i < n; i++) {
+        out += (target[i] === ' ' || elapsed >= lockAt(i))
+          ? target[i]
+          : chars[Math.floor(Math.random() * chars.length)];
+      }
+      el.textContent = out;
+      if (elapsed < duration) {
+        requestAnimationFrame(render);
+      } else {
+        el.textContent = target;
+        setTimeout(() => run(el), hold);
+      }
+    };
+    requestAnimationFrame(render);
+  };
+
+  els.forEach(run);
+})();
+
+/* ---------- magnetic pills + card tilt ---------- */
+
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
+  document.querySelectorAll('.pill').forEach((btn) => {
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) / r.width;
+      const y = (e.clientY - r.top - r.height / 2) / r.height;
+      btn.style.transform = `translate(${(x * 5).toFixed(2)}px, ${(y * 4).toFixed(2)}px)`;
+    });
+    btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+  });
+
+  document.querySelectorAll('.svc, .review, .plate, .founder__plate').forEach((card) => {
+    card.classList.add('is-tilt');
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) / r.width;
+      const y = (e.clientY - r.top - r.height / 2) / r.height;
+      card.style.setProperty('--ry', (x * 3.5).toFixed(2) + 'deg');
+      card.style.setProperty('--rx', (-y * 3.5).toFixed(2) + 'deg');
+      card.style.setProperty('--lift', '-3px');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--ry', '0deg');
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--lift', '0px');
+    });
+  });
+}
+
+/* ---------- pointer spotlight on card holders ---------- */
+
+(function () {
+  if (window.matchMedia('(hover: none)').matches) return;
+
+  const RINGED = '.plate, .fig, .timeline, .vtest__frame, .founder__plate';
+  const CARDS = RINGED + ', .svc, .review, .step';
+  const cards = Array.from(document.querySelectorAll(CARDS));
+  if (!cards.length) return;
+
+  cards.forEach((card) => {
+    card.setAttribute('data-glow', card.matches(RINGED) ? 'ring' : '');
+
+    const track = (e) => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const spot = Math.round(Math.max(180, Math.min(360, Math.min(r.width, r.height) * 1.1)));
+      card.style.setProperty('--mx', x.toFixed(0) + 'px');
+      card.style.setProperty('--my', y.toFixed(0) + 'px');
+      card.style.setProperty('--spot', spot + 'px');
+      card.classList.add('is-glowing');
+    };
+
+    card.addEventListener('pointerenter', track);
+    card.addEventListener('pointermove', track);
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-glowing');
+      card.style.setProperty('--mx', '50%');
+      card.style.setProperty('--my', '50%');
+    });
+  });
+})();
+
+/* ---------- cookie notice ---------- */
+
+(function () {
+  const KEY = 'bbl-cookie-choice';
+  let choice = null;
+  try { choice = localStorage.getItem(KEY); } catch (e) {}
+
+  const banner = document.createElement('aside');
+  banner.className = 'cookies';
+  banner.id = 'cookie-banner';
+  banner.setAttribute('role', 'dialog');
+  banner.setAttribute('aria-label', 'Cookie notice');
+  banner.hidden = true;
+  banner.innerHTML =
+    '<p class="mono">Cookies</p>' +
+    '<p class="cookies__text">This site uses only essential storage: your light or dark choice and this notice. ' +
+    'No advertising or tracking cookies. Read the <a href="cookies.html">cookie policy</a>.</p>' +
+    '<div class="cookies__actions">' +
+    '<button class="pill pill--solid" type="button" id="cookie-accept">Accept</button>' +
+    '<button class="pill" type="button" id="cookie-deny">Deny</button>' +
+    '</div>';
+  document.body.appendChild(banner);
+
+  const show = () => { banner.hidden = false; };
+  const dismiss = (value) => {
+    try { localStorage.setItem(KEY, value); } catch (e) {}
+    banner.hidden = true;
+  };
+
+  banner.querySelector('#cookie-accept').addEventListener('click', () => dismiss('accepted'));
+  banner.querySelector('#cookie-deny').addEventListener('click', () => dismiss('denied'));
+
+  if (!choice) setTimeout(show, 900);
+
+  document.querySelectorAll('[data-cookie-open]').forEach((el) => {
+    el.addEventListener('click', () => {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      show();
+    });
   });
 })();
