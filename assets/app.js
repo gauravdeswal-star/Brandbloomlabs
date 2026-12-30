@@ -476,6 +476,50 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced)
   });
 })();
 
+/* ---------- privacy notice ---------- */
+
+(function () {
+  const KEY = 'bbl-privacy-choice';
+  let choice = null;
+  try { choice = localStorage.getItem(KEY); } catch (e) {}
+
+  const banner = document.createElement('aside');
+  banner.className = 'cookies';
+  banner.id = 'privacy-banner';
+  banner.setAttribute('role', 'dialog');
+  banner.setAttribute('aria-label', 'Privacy notice');
+  banner.hidden = true;
+  banner.innerHTML =
+    '<p class="mono">Privacy</p>' +
+    '<p class="cookies__text">This site stores the details you send in the enquiry form so Gaurav can reply. ' +
+    'No advertising or tracking. Read the <a href="privacy.html">privacy policy</a> and ' +
+    '<a href="cookies.html">cookie policy</a>. If you Decline, please email us instead of using the form.</p>' +
+    '<div class="cookies__actions">' +
+    '<button class="pill pill--solid" type="button" id="privacy-accept">Accept</button>' +
+    '<button class="pill" type="button" id="privacy-decline">Decline</button>' +
+    '</div>';
+  document.body.appendChild(banner);
+
+  const show = () => { banner.hidden = false; };
+  const dismiss = (value) => {
+    try { localStorage.setItem(KEY, value); } catch (e) {}
+    banner.hidden = true;
+    document.dispatchEvent(new Event('bbl-privacy-done'));
+  };
+
+  banner.querySelector('#privacy-accept').addEventListener('click', () => dismiss('accepted'));
+  banner.querySelector('#privacy-decline').addEventListener('click', () => dismiss('declined'));
+
+  if (!choice) setTimeout(show, 600);
+
+  document.querySelectorAll('[data-privacy-open]').forEach((el) => {
+    el.addEventListener('click', () => {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      show();
+    });
+  });
+})();
+
 /* ---------- cookie notice ---------- */
 
 (function () {
@@ -508,7 +552,20 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced)
   banner.querySelector('#cookie-accept').addEventListener('click', () => dismiss('accepted'));
   banner.querySelector('#cookie-deny').addEventListener('click', () => dismiss('denied'));
 
-  if (!choice) setTimeout(show, 900);
+  if (!choice) {
+    let privacyChoice = null;
+    try { privacyChoice = localStorage.getItem('bbl-privacy-choice'); } catch (e) {}
+    if (privacyChoice) {
+      setTimeout(show, 900);
+    } else {
+      // Wait for the privacy notice first, then show the cookie notice.
+      const afterPrivacy = () => {
+        document.removeEventListener('bbl-privacy-done', afterPrivacy);
+        setTimeout(show, 600);
+      };
+      document.addEventListener('bbl-privacy-done', afterPrivacy);
+    }
+  }
 
   document.querySelectorAll('[data-cookie-open]').forEach((el) => {
     el.addEventListener('click', () => {

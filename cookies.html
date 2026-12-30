@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=26">
+<link rel="stylesheet" href="assets/styles.css?v=27">
 <script>
   (function(){try{var t=localStorage.getItem('bbl-theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
@@ -113,9 +113,15 @@
                   <td>Remembers if you chose Accept or Deny on the cookie notice.</td>
                   <td>Until you clear your browser storage.</td>
                 </tr>
+                <tr>
+                  <td><code>bbl-privacy-choice</code></td>
+                  <td>Local storage</td>
+                  <td>Remembers if you chose Accept or Decline on the privacy notice.</td>
+                  <td>Until you clear your browser storage.</td>
+                </tr>
               </tbody>
             </table>
-            <p>Both are essential for the site to remember your choices. Neither one identifies you.</p>
+            <p>All of these are essential for the site to remember your choices. None of them identifies you.</p>
           </div>
         </article>
 
@@ -158,8 +164,12 @@
               choices store only your answer in <code>bbl-cookie-choice</code>. The site works the same either way.
             </p>
             <p>
+              The privacy notice also has two buttons: Accept and Decline. Decline hides the notice; in that case,
+              please email us instead of using the enquiry form.
+            </p>
+            <p>
               You can block or delete cookies and local storage in your browser settings at any time. If you delete
-              this site's storage, the site simply forgets your theme choice and shows the cookie notice again. Every
+              this site's storage, the site simply forgets your theme choice and shows the notices again. Every
               page still works.
             </p>
             <p>
@@ -216,6 +226,6 @@
   </section>
 </main>
 
-<script src="assets/app.js?v=26" defer></script>
+<script src="assets/app.js?v=27" defer></script>
 </body>
 </html>

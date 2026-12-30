@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=26">
+<link rel="stylesheet" href="assets/styles.css?v=27">
 <script>
   (function(){try{var t=localStorage.getItem('bbl-theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
@@ -182,6 +182,14 @@
               notice has Accept and Deny buttons, and both choices work the same because there are no optional cookies.
               The <a href="cookies.html">cookie policy</a> lists exactly what is stored and why.
             </p>
+            <p>
+              On your first visit, a privacy notice asks you to choose Accept or Decline. Your choice is stored as
+              <code>bbl-privacy-choice</code> in local storage. If you Decline, please do not use the enquiry form;
+              email us instead.
+            </p>
+            <p>
+              <button class="pill" type="button" data-privacy-open>Show privacy notice</button>
+            </p>
           </div>
         </article>
 
@@ -253,6 +261,6 @@
   </section>
 </main>
 
-<script src="assets/app.js?v=26" defer></script>
+<script src="assets/app.js?v=27" defer></script>
 </body>
 </html>
